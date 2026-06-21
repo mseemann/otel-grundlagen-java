@@ -1,0 +1,30 @@
+services:
+
+  # -------------------------------------------------------------------
+  # OTel Collector
+  # Receives traces from the Spring Boot app (OTLP/HTTP port 4318)
+  # and forwards them to Jaeger.
+  # -------------------------------------------------------------------
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.154.0
+    command: ["--config=/etc/otel-collector-config.yml"]
+    volumes:
+      - ./otel-collector-config.yml:/etc/otel-collector-config.yml
+    ports:
+      - "4317:4317"   # OTLP gRPC
+      - "4318:4318"   # OTLP HTTP  ← the app sends here
+      - "8888:8888"   # Collector's own metrics
+    depends_on:
+      - jaeger
+
+  # -------------------------------------------------------------------
+  # Jaeger (all-in-one) – trace visualization
+  # UI: http://localhost:16686
+  # -------------------------------------------------------------------
+  jaeger:
+    image: jaegertracing/all-in-one:1.76.0
+    environment:
+      - COLLECTOR_OTLP_ENABLED=true
+    ports:
+      - "16686:16686"  # Jaeger UI
+      - "14250:14250"  # gRPC (used by the collector)

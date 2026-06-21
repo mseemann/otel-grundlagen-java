@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: otel-demo
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  tracing:
+    sampling:
+      probability: 1.0   # 100% – every request gets traced (dev only!)
+  otlp:
+    tracing:
+      endpoint: http://localhost:4318/v1/traces   # OTLP/HTTP → OTel Collector
